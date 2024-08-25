@@ -1,4 +1,4 @@
-package hiBase32cj
+package hibase32cj
 
 main():Unit{
     println(encode("hello",false))

@@ -1,4 +1,4 @@
-package hiBase32cj.test
+package hibase32cj.test
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.collection.*

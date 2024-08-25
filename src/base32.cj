@@ -1,4 +1,4 @@
-package hiBase32cj
+package hibase32cj
 import std.collection.*
 import std.unicode.*
 

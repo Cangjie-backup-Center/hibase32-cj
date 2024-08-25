@@ -5,7 +5,7 @@
   compile-option = ""
   description = "nothing here"
   link-option = ""
-  name = "hiBase32cj"
+  name = "hibase32cj"
   output-type = "executable"
   src-dir = ""
   target-dir = ""
