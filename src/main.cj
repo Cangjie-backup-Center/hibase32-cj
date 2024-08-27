@@ -140,6 +140,7 @@ package hibase32cj
 // }
 
 
+
 main():Unit{
     // var buffer:Array<Byte>=[1]
     // println(buffer is Array<Byte>)
@@ -162,11 +163,11 @@ main():Unit{
     // println(charCodeAtUtf8(str,2))
     // println(charCodeAtUtf8(str,3))
     // println(charCodeAtUtf8(str,4))
-    var str="中文"
-    println(str[0])
-    println(str[1])
-    println(str[2])
-    println(str[3])
+    // var str="中文"
+    // println(str[0])
+    // println(str[1])
+    // println(str[2])
+    // println(str[3])
     // println(str[1])
 
     // println(getUtf8StringLength(str))
@@ -178,5 +179,12 @@ main():Unit{
     // println(str.tryGet(0).hashCode())
     // println(str.tryGet(2).hashCode())
     // println(str.tryGet(3).hashCode())
-    
+    // throw Exception("hahha ")
+    var str="IJQXGZJWGTTJRL7EXCAOPKFO4WP3VZUWXQ3DJZMARPSY7L7FRCL6LDNQ4WWZPZMFQPSL5BXIUGUOPJF24S5IZ2MAWLSYRNXIWOD6NFUZ46NIJ2FBVDT2JOXGS246NM4V"
+    println(testVaildBase32(str))
+    // println(decode("1 ======",false))
+    // println(decode("JBSWY3A=",true))
+    // var str ="JBSWY3DP"
+    // println(str.indexOf("=").hashCode())
+    // println(decode("JBSWY3DP",true))
 }

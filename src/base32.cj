@@ -12,14 +12,15 @@ var BASE32_DECODE_CHAR = HashMap<String,Int64>(
     ("Z", 25), ("2", 26), ("3", 27), ("4", 28), ("5", 29), 
     ("6", 30), ("7", 31)]
     )
-// BASE32_ENCODE_CHAR 是用于编码的字符表，每个字符代表一个 5 位的二进制数。
-// BASE32_DECODE_CHAR 是解码表，用于将字符映射回对应的二进制值。
+
 var blocks=[0,0,0,0,0,0,0,0]
 var higherChar=true//对于补充平面字符是否为高位点
 open class InvalidUtf8Exception<:Exception{
     var position:Int64=0
     var str=""
-
+    public init(){
+        super("InvalidUtf8Exception")
+    }
     public init(position:Int64,str:String){
         this.position=position
         this.str=str
@@ -27,25 +28,34 @@ open class InvalidUtf8Exception<:Exception{
 
     public open func printException(){
         println('Decoded data is not valid UTF-8. Maybe try base32.decode.asBytes()? Partial data after reading ${position} bytes:${str} <-')
+        throw InvalidUtf8Exception()
     }
 }
-
+//判断字符串是否只包含有效的 Base32 字符，确保字符串由大写字母 A 到 Z、数字 2 到 7，以及 = 字符组成
+func testVaildBase32(str:String):Bool{
+    var result=true
+    let validCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567="
+    for(rune in str){
+        if(!validCharacters.contains(Rune(rune).toString())){
+            result=false
+            return result
+        }
+    }
+    return result
+}
+//获取字符串长度
 func getUtf8StringLength(str:String){
     var length=0
     var i=0
     while(i<str.size){
         var lead=Int64(str[i])
         if(lead<0x80){
-            // ASCII character (1 byte)
             i+=1
         }else if ((lead & 0xE0) == 0xC0) {
-            // 2-byte character
             i += 2
         } else if ((lead & 0xF0) == 0xE0) {
-            // 3-byte character (common for Chinese characters)
             i += 3
         } else if ((lead & 0xF8) == 0xF0) {
-            // 4-byte character
             i += 4
             length+=1//超平面字符长度为2
         } 
@@ -96,9 +106,7 @@ func charCodeAtUtf8(str:String,index:Int64):Int64{
         code<<=6
         code += Int64(str[byteIndex + i]) & 0x3F;
     }
-    
     if(code>=0x10000){
-        
         let highSurrogate = ((code - 0x10000) >> 10) + 0xD800
         let lowSurrogate = ((code - 0x10000) & 0x3FF) + 0xDC00
         //js默认返回高位代理
@@ -109,15 +117,12 @@ func charCodeAtUtf8(str:String,index:Int64):Int64{
             higherChar=true
             return lowSurrogate
         }
-        
     }
     return code
-
 }
 
 func fromCharCode(codePoint:Int64):String{
-  var result=""
- 
+    var result=""
     if(codePoint<=0x7F){
         result+=Rune(codePoint).toString()
     }else if(codePoint <=0x7FF){
@@ -133,13 +138,10 @@ func fromCharCode(codePoint:Int64):String{
         result += Rune(0x80 | ((codePoint >> 6) & 0x3F)).toString()
         result += Rune(0x80 | (codePoint & 0x3F)).toString()
     }
-  
   return result
 }
-
 //无符号右移操作符成功实现
 func unsignedRightShift(value:Int64,shift:Int64):Int64{
- 
     let tmpshift = shift % 32
     if (tmpshift == 0) {
         return value
@@ -149,7 +151,6 @@ func unsignedRightShift(value:Int64,shift:Int64):Int64{
         var mask:Int64=(1<<(32-tmpshift))-1
         return shifted &mask
     }
-   
 }
 //子串成功实现
 func substr(str:String,length:Int64):String{
@@ -157,19 +158,14 @@ func substr(str:String,length:Int64):String{
     var start:Int64=0
     var strLength:Int64=0
     var tmpLength=length
-
     strLength=str.size
-
     if(length<0){
         tmpLength=strLength+tmpLength
     }
-
     start=strLength-tmpLength
-
     for(i in start..strLength){
         result=result+str.toRuneArray()[i].toString()
     }
-
     return result
 }
 //获取字符串中某个字符的Unicode
@@ -182,7 +178,9 @@ func charCodeAt(str:String,index:Int64):Int64{
 func throwInvalidUtf8(position:Int64,partial:String){
     var tmpString=partial
     if(partial.size>10){
-        tmpString=substr(partial,-10)
+        try {
+            tmpString=substr(partial,-10)
+        }catch(_){}
     }
     var exception =InvalidUtf8Exception(position,tmpString)
     try{
@@ -199,14 +197,12 @@ func toUtf8String(bytes:ArrayList<Int64>):String{
     var followingChars=0
     var b:Int64
     var c:Int64=0
-
     while(i<length){
         b=bytes[i]
         i=i+1
         if(b<=0x7F){
             str=str+Rune(b).toString()
             // str=str+fromCharCode(b)
-            println(1)
             continue
         }else if(b>0xBF&&b<=0xDF){
             c=b&0x1F
@@ -238,7 +234,6 @@ func toUtf8String(bytes:ArrayList<Int64>):String{
         if(c<=0xFFFF){
             str=str+Rune(c).toString()
             // str=str+fromCharCode(c)
-            println(2)
         }else{
             c-=0x10000
             str+=Rune((c >> 10) + 0xD800).toString()
@@ -251,11 +246,10 @@ func toUtf8String(bytes:ArrayList<Int64>):String{
 
 func decodeAsBytes(base32Str:String):ArrayList<Int64>{
     var bytes=ArrayList<Int64>(100)
-    
     var tmpBase32Str=base32Str
     if(tmpBase32Str.isEmpty()){
         return bytes
-    }else if(tmpBase32Str.contains("^[A-Z2-7=]+$")){
+    }else if(!testVaildBase32(tmpBase32Str)){
         throw Exception("Invalid base32 characters")
     }
     tmpBase32Str=tmpBase32Str.replace("=","")
@@ -268,7 +262,6 @@ func decodeAsBytes(base32Str:String):ArrayList<Int64>{
     var v7:Int64
     var v8:Int64
     var length=tmpBase32Str.size
-    
     var count=length>>3<<3
     var i=0
     while (i < count) {
@@ -657,8 +650,8 @@ func decode(base32Str:String,asciiOnly:Bool):String{
         return str
     }
     if(base32Str.isEmpty()){
-        return ''
-    }else if(base32Str.contains("^[A-Z2-7=]+$")){
+        return str
+    }else if(!testVaildBase32(base32Str)){
         throw Exception("Invalid base32 characters")
     }
     var v1:Int64
@@ -670,7 +663,7 @@ func decode(base32Str:String,asciiOnly:Bool):String{
     var v7:Int64
     var v8:Int64
     var length=base32Str.indexOf("=").hashCode()
-    if(length==-1){
+    if(length==0){
         length =base32Str.size
     }
     var count=length>>3<<3
