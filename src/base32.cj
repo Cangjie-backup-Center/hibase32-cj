@@ -15,7 +15,7 @@ var BASE32_DECODE_CHAR = HashMap<String,Int64>(
 // BASE32_ENCODE_CHAR 是用于编码的字符表，每个字符代表一个 5 位的二进制数。
 // BASE32_DECODE_CHAR 是解码表，用于将字符映射回对应的二进制值。
 var blocks=[0,0,0,0,0,0,0,0]
-
+var higherChar=true//对于补充平面字符是否为高位点
 open class InvalidUtf8Exception<:Exception{
     var position:Int64=0
     var str=""
@@ -28,6 +28,113 @@ open class InvalidUtf8Exception<:Exception{
     public open func printException(){
         println('Decoded data is not valid UTF-8. Maybe try base32.decode.asBytes()? Partial data after reading ${position} bytes:${str} <-')
     }
+}
+
+func getUtf8StringLength(str:String){
+    var length=0
+    var i=0
+    while(i<str.size){
+        var lead=Int64(str[i])
+        if(lead<0x80){
+            // ASCII character (1 byte)
+            i+=1
+        }else if ((lead & 0xE0) == 0xC0) {
+            // 2-byte character
+            i += 2
+        } else if ((lead & 0xF0) == 0xE0) {
+            // 3-byte character (common for Chinese characters)
+            i += 3
+        } else if ((lead & 0xF8) == 0xF0) {
+            // 4-byte character
+            i += 4
+            length+=1//超平面字符长度为2
+        } 
+        length++
+    }
+    return length
+}
+//完全支持中文三位字符解码
+func charCodeAtUtf8(str:String,index:Int64):Int64{
+    if(index<0||index>=str.size){
+        return -1
+    }
+    var charIndex=0
+    var byteIndex=0
+    while(byteIndex<str.size&&charIndex<index){
+        var lead=Int64(str[byteIndex])
+        var bytes=1
+        if(lead>=0xF0){
+            bytes=4 // 4字节字符
+        }else if(lead>=0xE0){
+            bytes=3 // 3字节字符（常见于中文字符）
+        }else if(lead>=0xC0){
+            bytes = 2; // 2字节字符
+        }
+        byteIndex+=bytes
+        charIndex++
+    }
+    if(charIndex!=index||byteIndex>=str.size){
+        return -1
+    }
+    var code =0
+    var lead=Int64(str[byteIndex])
+    var bytes=1
+
+    if (lead >= 0xF0) {
+        bytes = 4;
+        code = lead & 0x07;
+    } else if (lead >= 0xE0) {
+        bytes = 3;
+        code = lead & 0x0F;
+    } else if (lead >= 0xC0) {
+        bytes = 2;
+        code = lead & 0x1F;
+    } else {
+        return lead; // ASCII字符
+    }
+    for(i in 1..bytes){
+        code<<=6
+        code += Int64(str[byteIndex + i]) & 0x3F;
+    }
+    
+    if(code>=0x10000){
+        
+        let highSurrogate = ((code - 0x10000) >> 10) + 0xD800
+        let lowSurrogate = ((code - 0x10000) & 0x3FF) + 0xDC00
+        //js默认返回高位代理
+        if(higherChar){
+            higherChar=false
+            return highSurrogate
+        }else{
+            higherChar=true
+            return lowSurrogate
+        }
+        
+    }
+    return code
+
+}
+
+func fromCharCode(codePoint:Int64):String{
+  var result=""
+ 
+    if(codePoint<=0x7F){
+        result+=Rune(codePoint).toString()
+    }else if(codePoint <=0x7FF){
+        result+=Rune(0xC0 | ((codePoint >> 6) & 0x1F)).toString()
+        result+=Rune(0x80 | (codePoint & 0x3F)).toString()
+    }else if(codePoint<=0xFFFF){
+        result += Rune(0xE0 | ((codePoint >> 12) & 0x0F)).toString()
+        result += Rune(0x80 | ((codePoint >> 6) & 0x3F)).toString()
+        result += Rune(0x80 | (codePoint & 0x3F)).toString()
+    }else if(codePoint<=0x10FFFF){
+        result += Rune(0xF0 | ((codePoint >> 18) & 0x07)).toString()
+        result += Rune(0x80 | ((codePoint >> 12) & 0x3F)).toString()
+        result += Rune(0x80 | ((codePoint >> 6) & 0x3F)).toString()
+        result += Rune(0x80 | (codePoint & 0x3F)).toString()
+    }
+  
+  return result
 }
 
 //无符号右移操作符成功实现
@@ -72,7 +179,6 @@ func charCodeAt(str:String,index:Int64):Int64{
     return result
 }
 
-
 func throwInvalidUtf8(position:Int64,partial:String){
     var tmpString=partial
     if(partial.size>10){
@@ -99,6 +205,8 @@ func toUtf8String(bytes:ArrayList<Int64>):String{
         i=i+1
         if(b<=0x7F){
             str=str+Rune(b).toString()
+            // str=str+fromCharCode(b)
+            println(1)
             continue
         }else if(b>0xBF&&b<=0xDF){
             c=b&0x1F
@@ -129,15 +237,18 @@ func toUtf8String(bytes:ArrayList<Int64>):String{
         }
         if(c<=0xFFFF){
             str=str+Rune(c).toString()
+            // str=str+fromCharCode(c)
+            println(2)
         }else{
             c-=0x10000
             str+=Rune((c >> 10) + 0xD800).toString()
             str+=Rune((c & 0x3FF) + 0xDC00).toString()
+            //Cangjie cannot create rune with 55361
         }
     }
     return str
 }
-//testover
+
 func decodeAsBytes(base32Str:String):ArrayList<Int64>{
     var bytes=ArrayList<Int64>(100)
     
@@ -406,7 +517,8 @@ func encodeUtf8(str:String):String{
     var i:Int64
     var start=0
     var bytes=0
-    var length=str.size
+    var length=getUtf8StringLength(str)
+    
     if(str.isEmpty()){
         return base32Str
     }
@@ -417,7 +529,7 @@ func encodeUtf8(str:String):String{
         i=start
         while(index<length&&i<5){
            
-            code=charCodeAt(str,index)
+            code=charCodeAtUtf8(str,index)
             if(code<0x80){
                 blocks[i]=code 
                 i=i+1
@@ -435,7 +547,13 @@ func encodeUtf8(str:String):String{
                 i=i+1
             }else {
                 index=index+1
-                code = 0x10000 + (((code & 0x3ff) << 10) | (charCodeAt(str,index)& 0x3ff))
+                //对于补充平面字符是否为高位点，若higherChar为false，则仍对对补充平面符获取code，但返回的为低位的
+                if(higherChar){
+                    code = 0x10000 + (((code & 0x3ff) << 10) | (charCodeAtUtf8(str,index)& 0x3ff))
+                }else{
+                    code = 0x10000 + (((code & 0x3ff) << 10) | (charCodeAtUtf8(str,index-1)& 0x3ff))
+                }
+                
                 blocks[i] = 0xf0 | (code >> 18)
                 i=i+1
                 blocks[i] = 0x80 | ((code >> 12) & 0x3f)
@@ -473,7 +591,7 @@ func encodeUtf8(str:String):String{
                  base32Str += BASE32_ENCODE_CHAR[unsignedRightShift(v1,3)] +BASE32_ENCODE_CHAR[(v1 << 2) & 31] +'======';
             }else if(i==2){
                  v2 = blocks[1];
-                base32Str += BASE32_ENCODE_CHAR[unsignedRightShift(v1,3)] +
+                base32Str =base32Str+ BASE32_ENCODE_CHAR[unsignedRightShift(v1,3)] +
                 BASE32_ENCODE_CHAR[(v1 << 2 |unsignedRightShift(v2,6)) & 31] +
                 BASE32_ENCODE_CHAR[(unsignedRightShift(v2,1)) & 31] +
                 BASE32_ENCODE_CHAR[(v2 << 4) & 31] +
@@ -481,7 +599,7 @@ func encodeUtf8(str:String):String{
             }else if(i==3){
                 v2 = blocks[1];
                 v3 = blocks[2];
-                base32Str += BASE32_ENCODE_CHAR[unsignedRightShift(v1,3)] +
+                base32Str =base32Str+ BASE32_ENCODE_CHAR[unsignedRightShift(v1,3)] +
                 BASE32_ENCODE_CHAR[(v1 << 2 | unsignedRightShift(v2,6)) & 31] +
                 BASE32_ENCODE_CHAR[(unsignedRightShift(v2,1)) & 31] +
                 BASE32_ENCODE_CHAR[(v2 << 4 | unsignedRightShift(v3,4)) & 31] +
@@ -491,7 +609,7 @@ func encodeUtf8(str:String):String{
                 v2 = blocks[1];
                 v3 = blocks[2];
                 v4 = blocks[3];
-                base32Str += BASE32_ENCODE_CHAR[unsignedRightShift(v1,3)] +
+                base32Str =base32Str+ BASE32_ENCODE_CHAR[unsignedRightShift(v1,3)] +
                 BASE32_ENCODE_CHAR[(v1 << 2 |unsignedRightShift(v2,6)) & 31] +
                 BASE32_ENCODE_CHAR[(unsignedRightShift(v2,1)) & 31] +
                 BASE32_ENCODE_CHAR[(v2 << 4 | unsignedRightShift(v3,4)) & 31] +
@@ -519,6 +637,15 @@ func encode(input:Any,asciiOnly:Bool):String{
         var inputOption=input as Array<Int64>
         var inputArrayList:Array<Int64>=inputOption.getOrThrow()
         base32Str=encodeBytes(inputArrayList)
+    }else if(input is Array<UInt8>){
+        var inputOption=input as Array<UInt8>
+        var inputArrayList:Array<UInt8>=inputOption.getOrThrow()
+        var length=inputArrayList.size
+        var arry=Array<Int64>(length,item:0)
+        for(i in 0..length){
+            arry[Int64(i)]=Int64(inputArrayList[Int64(i)])
+        }
+        base32Str=encodeBytes(arry)
     }
     return base32Str
 }

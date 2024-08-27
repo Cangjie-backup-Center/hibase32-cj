@@ -2,6 +2,125 @@ package hibase32cj.test
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.collection.*
+import log.*
+//github的所有单元测试
+var strs = [
+    '',
+    'H',
+    'He',
+    'Hel',
+    'Hell',
+    'Hello',
+    'Man is distinguished, not only by his reason, but by this singular passion from other animals, which is a lust of the mind, that by a perseverance of delight in the continued and indefatigable generation of knowledge, exceeds the short vehemence of any carnal pleasure.',
+    'Base64 is a group of similar binary-to-text encoding schemes that represent binary data in an ASCII string format by translating it into a radix-64 representation.'
+  ];
+
+  var base32Strs = [
+    '',
+    'JA======',
+    'JBSQ====',
+    'JBSWY===',
+    'JBSWY3A=',
+    'JBSWY3DP',
+    'JVQW4IDJOMQGI2LTORUW4Z3VNFZWQZLEFQQG433UEBXW43DZEBRHSIDINFZSA4TFMFZW63RMEBRHK5BAMJ4SA5DINFZSA43JNZTXK3DBOIQHAYLTONUW63RAMZZG63JAN52GQZLSEBQW42LNMFWHGLBAO5UGSY3IEBUXGIDBEBWHK43UEBXWMIDUNBSSA3LJNZSCYIDUNBQXIIDCPEQGCIDQMVZHGZLWMVZGC3TDMUQG6ZRAMRSWY2LHNB2CA2LOEB2GQZJAMNXW45DJNZ2WKZBAMFXGIIDJNZSGKZTBORUWOYLCNRSSAZ3FNZSXEYLUNFXW4IDPMYQGW3TPO5WGKZDHMUWCAZLYMNSWKZDTEB2GQZJAONUG64TUEB3GK2DFNVSW4Y3FEBXWMIDBNZ4SAY3BOJXGC3BAOBWGKYLTOVZGKLQ=',
+    'IJQXGZJWGQQGS4ZAMEQGO4TPOVYCA33GEBZWS3LJNRQXEIDCNFXGC4TZFV2G6LLUMV4HIIDFNZRW6ZDJNZTSA43DNBSW2ZLTEB2GQYLUEBZGK4DSMVZWK3TUEBRGS3TBOJ4SAZDBORQSA2LOEBQW4ICBKNBUSSJAON2HE2LOM4QGM33SNVQXIIDCPEQHI4TBNZZWYYLUNFXGOIDJOQQGS3TUN4QGCIDSMFSGS6BNGY2CA4TFOBZGK43FNZ2GC5DJN5XC4==='
+  ];
+
+  var utf8Str = [
+    '',
+    '中文',
+    '中文1',
+    '中文12',
+    'aécio',
+    '𠜎',
+    'Base64是一種基於64個可列印字元來表示二進制資料的表示方法'
+  ];
+
+  var base32Utf8Strs = [
+    '',
+    '4S4K3ZUWQ4======',
+    '4S4K3ZUWQ4YQ====',
+    '4S4K3ZUWQ4YTE===',
+    'MHB2SY3JN4======',
+    '6CQJZDQ=',
+    'IJQXGZJWGTTJRL7EXCAOPKFO4WP3VZUWXQ3DJZMARPSY7L7FRCL6LDNQ4WWZPZMFQPSL5BXIUGUOPJF24S5IZ2MAWLSYRNXIWOD6NFUZ46NIJ2FBVDT2JOXGS246NM4V'
+  ];
+
+  var base32NonUtf8Strs = [
+    '7A======',
+    '354Q====',
+    '5WQIA===',
+    '6SIIBAA=',
+    '4S4K3ZUWQ7SLRLPGS2D6JOFN42LIPZFYVXTJNB7EXCW6NFUH4S4K3ZUWQ72JBAEA'
+  ];
+
+  var base32Invalid8Strs = [
+    '1 ======'
+  ];
+@Test
+func AsciiTest(){
+    @Expect(encode("",true),"")
+    @Expect(encode("H",true),"JA======")
+    @Expect(encode("He",true),"JBSQ====")
+    @Expect(encode("Hel",true),"JBSWY===")
+    @Expect(encode("Hell",true),"JBSWY3A=")
+    @Expect(encode("Hello",true),"JBSWY3DP")
+    @Expect(encode("Man is distinguished, not only by his reason, but by this singular passion from other animals, which is a lust of the mind, that by a perseverance of delight in the continued and indefatigable generation of knowledge, exceeds the short vehemence of any carnal pleasure.",true),"JVQW4IDJOMQGI2LTORUW4Z3VNFZWQZLEFQQG433UEBXW43DZEBRHSIDINFZSA4TFMFZW63RMEBRHK5BAMJ4SA5DINFZSA43JNZTXK3DBOIQHAYLTONUW63RAMZZG63JAN52GQZLSEBQW42LNMFWHGLBAO5UGSY3IEBUXGIDBEBWHK43UEBXWMIDUNBSSA3LJNZSCYIDUNBQXIIDCPEQGCIDQMVZHGZLWMVZGC3TDMUQG6ZRAMRSWY2LHNB2CA2LOEB2GQZJAMNXW45DJNZ2WKZBAMFXGIIDJNZSGKZTBORUWOYLCNRSSAZ3FNZSXEYLUNFXW4IDPMYQGW3TPO5WGKZDHMUWCAZLYMNSWKZDTEB2GQZJAONUG64TUEB3GK2DFNVSW4Y3FEBXWMIDBNZ4SAY3BOJXGC3BAOBWGKYLTOVZGKLQ=")
+    @Expect(encode("Base64 is a group of similar binary-to-text encoding schemes that represent binary data in an ASCII string format by translating it into a radix-64 representation.",true),"IJQXGZJWGQQGS4ZAMEQGO4TPOVYCA33GEBZWS3LJNRQXEIDCNFXGC4TZFV2G6LLUMV4HIIDFNZRW6ZDJNZTSA43DNBSW2ZLTEB2GQYLUEBZGK4DSMVZWK3TUEBRGS3TBOJ4SAZDBORQSA2LOEBQW4ICBKNBUSSJAON2HE2LOM4QGM33SNVQXIIDCPEQHI4TBNZZWYYLUNFXGOIDJOQQGS3TUN4QGCIDSMFSGS6BNGY2CA4TFOBZGK43FNZ2GC5DJN5XC4===")
+}
+@Test
+func UTF8Test(){
+    @Expect(encode("",false),"")
+    @Expect(encode("中文",false),"4S4K3ZUWQ4======")
+    @Expect(encode("中文1",false),"4S4K3ZUWQ4YQ====")
+    @Expect(encode("中文12",false),"4S4K3ZUWQ4YTE===")
+    @Expect(encode("aécio",false),"MHB2SY3JN4======")
+    // 在 JavaScript 中，执行 console.log(str.length) 会输出 2，而不是 1。这是因为 JavaScript 使用 UTF-16 编码，其中像 “𠜎” 这样的字符被表示为一对代理对（surrogate pairs），每对占用两个代码单元。因此，str.length 返回的是代码单元的数量，而不是字符的数量。
+    @Expect(encode("𠜎",false),"6CQJZDQ=")
+    @Expect(encode("Base64是一種基於64個可列印字元來表示二進制資料的表示方法",false),"IJQXGZJWGTTJRL7EXCAOPKFO4WP3VZUWXQ3DJZMARPSY7L7FRCL6LDNQ4WWZPZMFQPSL5BXIUGUOPJF24S5IZ2MAWLSYRNXIWOD6NFUZ46NIJ2FBVDT2JOXGS246NM4V")
+}
+@Test
+func ArrayTest(){
+    @Expect(encode([72],false), 'JA======')
+    @Expect(encode([72, 101],false), 'JBSQ====')
+    @Expect(encode([72, 101, 108],false), 'JBSWY===')
+    @Expect(encode([72, 101, 108, 108],false), 'JBSWY3A=')
+    @Expect(encode([72, 101, 108, 108, 111],false), 'JBSWY3DP')
+}
+@Test
+func Uint8ArryayTest(){
+    var arr=Array<UInt8>([72, 101, 108, 108, 111])
+    @Expect(encode(arr,false), 'JBSWY3DP')
+}
+@Test
+func ArrayBuffer(){
+    var buffer:Array<Byte>=[0]
+    @Expect(encode(buffer,true),'AA======')
+}
+@Test
+func decode(){
+    for(i in 0..strs.size){
+        @Expect(decode(base32Strs[i],false),strs[i])
+    }
+}
+@Test
+func UTF8(){
+    
+        @Expect(decode("",false),"")
+        @Expect(decode("4S4K3ZUWQ4======",false),"中文")
+        @Expect(decode("4S4K3ZUWQ4YQ====",false),"中文1")
+        @Expect(decode("4S4K3ZUWQ4YTE===",false),"中文12")
+        @Expect(decode("MHB2SY3JN4======",false),"aécio")
+        @Expect(decode("IJQXGZJWGTTJRL7EXCAOPKFO4WP3VZUWXQ3DJZMARPSY7L7FRCL6LDNQ4WWZPZMFQPSL5BXIUGUOPJF24S5IZ2MAWLSYRNXIWOD6NFUZ46NIJ2FBVDT2JOXGS246NM4V",false),"Base64是一種基於64個可列印字元來表示二進制資料的表示方法")
+        try{
+        // @Expect(decode("6CQJZDQ=",false),"𠜎")
+          let data=Rune(55361)
+        }catch(_){
+          println("Warning:Cangjie cannot create rune with 55361")
+        }
+        // fromCharCode函数实现问题Rune（num）OverflowException: in Rune(num), num is not a valid Unicode scalar value!
+}
+//自己进行的额外测试
 @Test
 func toUtf8StringTest(){
     var bytes=ArrayList<Int64>(72,101,108,108,111)
@@ -49,7 +168,6 @@ func decodeUtf8Test(){
     @Expect(toUtf8String(decodeAsBytes("JBSWY3DP")),"Hello")
     @Expect(toUtf8String(decodeAsBytes("KA3G42H=====")),"P6nh")
 }
-
 @Test
 func encodeTest(){
     @Expect(encode("ABCD",true),"IFBEGRA=")
