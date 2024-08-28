@@ -17,7 +17,7 @@ var BASE32_DECODE_CHAR = HashMap<String,Int64> (
 var blocks = [0,0,0,0,0,0,0,0]
 var higherChar = true 
 
-open class InvalidUtf8Exception <: Exception {
+public open class InvalidUtf8Exception <: Exception {
 
     var position:Int64 = 0
     var str = ""
@@ -36,7 +36,7 @@ open class InvalidUtf8Exception <: Exception {
     }
 }
 
-func testVaildBase32(str:String):Bool {
+public func testVaildBase32(str:String):Bool {
 
     var result = true
     let validCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567="
@@ -50,7 +50,7 @@ func testVaildBase32(str:String):Bool {
     return result
 }
 
-func getUtf8StringLength(str:String) {
+public func getUtf8StringLength(str:String) {
 
     var length = 0
     var i = 0
@@ -72,7 +72,7 @@ func getUtf8StringLength(str:String) {
     return length
 }
 
-func charCodeAtUtf8(str:String,index:Int64):Int64 {
+public func charCodeAtUtf8(str:String,index:Int64):Int64 {
 
     if (index < 0 || index >= str.size) {
         return -1
@@ -133,7 +133,7 @@ func charCodeAtUtf8(str:String,index:Int64):Int64 {
     return code
 }
 
-func unsignedRightShift(value:Int64,shift:Int64):Int64 {
+public func unsignedRightShift(value:Int64,shift:Int64):Int64 {
 
     let tmpshift = shift % 32
 
@@ -147,7 +147,7 @@ func unsignedRightShift(value:Int64,shift:Int64):Int64 {
     }
 }
 
-func substr(str:String,length:Int64):String {
+public func substr(str:String,length:Int64):String {
 
     var result:String = '...'
     var start:Int64 = 0
@@ -165,13 +165,13 @@ func substr(str:String,length:Int64):String {
     return result
 }
 
-func charCodeAt(str:String,index:Int64):Int64 {
+public func charCodeAt(str:String,index:Int64):Int64 {
     var result:Int64 = 0
     result = str.tryGet(index).hashCode()
     return result
 }
 
-func throwInvalidUtf8(position:Int64,partial:String) {
+public func throwInvalidUtf8(position:Int64,partial:String) {
     var tmpString = partial
 
     if(partial.size > 10){
@@ -187,7 +187,7 @@ func throwInvalidUtf8(position:Int64,partial:String) {
     }
 }
 
-func toUtf8String(bytes:ArrayList<Int64>):String {
+public func toUtf8String(bytes:ArrayList<Int64>):String {
 
     var str:String = ''
     var length = bytes.size
@@ -240,7 +240,7 @@ func toUtf8String(bytes:ArrayList<Int64>):String {
     return str
 }
 
-func decodeAsBytes(base32Str:String):ArrayList<Int64> {
+public func decodeAsBytes(base32Str:String):ArrayList<Int64> {
 
     var bytes = ArrayList<Int64>(100)
     var tmpBase32Str = base32Str
@@ -342,7 +342,7 @@ func decodeAsBytes(base32Str:String):ArrayList<Int64> {
     return bytes
 }
 
-func encodeAscii(str:String):String {
+public func encodeAscii(str:String):String {
 
     var v1:Int64
     var v2:Int64
@@ -421,7 +421,7 @@ func encodeAscii(str:String):String {
     return base32Str
 }
 
-func encodeBytes(bytes:Array<Int64>):String {
+public func encodeBytes(bytes:Array<Int64>):String {
 
     var v1:Int64
     var v2:Int64
@@ -501,7 +501,7 @@ func encodeBytes(bytes:Array<Int64>):String {
     return base32Str
 }
 
-func encodeUtf8(str:String):String {
+public func encodeUtf8(str:String):String {
 
     var v1:Int64
     var v2:Int64
@@ -617,7 +617,7 @@ func encodeUtf8(str:String):String {
     return base32Str
 }
 
-func encode(input:Any,asciiOnly:Bool):String {
+public func encode(input:Any,asciiOnly:Bool):String {
 
     var base32Str = ''
     if(input is String) {
@@ -645,7 +645,7 @@ func encode(input:Any,asciiOnly:Bool):String {
     return base32Str
 }
 
-func decode(base32Str:String,asciiOnly:Bool):String {
+public func decode(base32Str:String,asciiOnly:Bool):String {
     
     var str = ""
     if(!asciiOnly) {
