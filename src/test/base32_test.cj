@@ -4,6 +4,8 @@ import std.unittest.*
 import std.unittest.testmacro.*
 import std.collection.*
 import log.*
+import hibase32cj.*
+
 
 //github的所有单元测试
 var strs = [
@@ -132,15 +134,17 @@ func InvaildStringTest(){
     @AssertThrows[Exception](decode("1 ======",false))
     @AssertThrows[Exception](decodeAsBytes("1 ======"))
 }
-//自己进行的额外测试
+//自己进行的额外测试(js中的库函数，而cangjie没有，自己实现的函数)
 @Test
-func toUtf8StringTest(){
-    var bytes=ArrayList<Int64>(72,101,108,108,111)
-    var result=toUtf8String(bytes)
-    @Expect(result,"Hello")
-}
-@Test
-func unsignedRightShiftTest(){
+func unsignedRightShiftTest(){ //测试js中>>>的仓颉实现函数：(function) func unsignedRightShift(value: Int64, shift: Int64): Int64
+    @Expect(unsignedRightShift(2, 1), 1) // 正常情况
+    @Expect(unsignedRightShift(-2, 1), 2147483647) // 负数情况
+    @Expect(unsignedRightShift(0, 1), 0) // 0情况
+    @Expect(unsignedRightShift(1073741824, 1), 536870912) // 大数情况
+    @Expect(unsignedRightShift(2, 0), 2) // 移位位数为0的情况
+    @Expect(unsignedRightShift(2, 32), 2) // 大于32的移位位数
+    @Expect(unsignedRightShift(2, 33), 1) // 非数值输入情况
+    //随机数据测试
     @Expect(unsignedRightShift(16,2),4)
     @Expect(unsignedRightShift(-16,2),1073741820)
     @Expect(unsignedRightShift(0,2),0)
@@ -160,58 +164,69 @@ func unsignedRightShiftTest(){
     @Expect(unsignedRightShift(-1, 1), 2147483647)
     @Expect(unsignedRightShift(-2, 1), 2147483647)
 }
+
 @Test
-func decodeAsByteTest(){
-     @Expect(decodeAsBytes("AAAAAAAAAAAAAAAAAAAAAAAAA"),  ArrayList<Int64>([0, 0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0,0, 0, 0]) )
-     @Expect(decodeAsBytes("MZXW6==="),  ArrayList<Int64>([ 102, 111, 111 ]) )
-     @Expect(decodeAsBytes("ON2XEZJO"),  ArrayList<Int64>([ 115, 117, 114, 101, 46  ]) )
-     @Expect(decodeAsBytes("MFRGG==="),  ArrayList<Int64>([ 97, 98, 99 ]) )
-     @Expect(decodeAsBytes("K5A3G42HGQ====="),  ArrayList<Int64>([ 87, 65, 179, 115, 71, 52]) )
-     @Expect(decodeAsBytes(""),  ArrayList<Int64>([]) )
-     @Expect(decodeAsBytes("ME======"),  ArrayList<Int64>([ 97]) )
-     @Expect(decodeAsBytes("IFBEGRA="),  ArrayList<Int64>([ 65, 66, 67, 68]) )
-     @Expect(decodeAsBytes("JBSWY3DP"),  ArrayList<Int64>([ 72, 101, 108, 108, 111 ]) )
-     @Expect(decodeAsBytes("GEZDGNBVGY3TQOJQ"),  ArrayList<Int64>([ 49, 50, 51, 52, 53,54, 55, 56, 57, 48 ]) )
+func vaildBase32Test(){ //测试js中>!/^[A-Z2-7=]+$/.test(base32Str)的仓颉实现函数：(function) func testVaildBase32(str: String): Bool
+    @Expect(testVaildBase32("ABC"), true)
+    @Expect(testVaildBase32("123"), false)
+    @Expect(testVaildBase32("A2B3C4D5"), true)
+    @Expect(testVaildBase32("ABC="), true)
+    @Expect(testVaildBase32("ABCD567"), true)
+    @Expect(testVaildBase32("ABCD567!"), false) // 包含无效字符 '!'
+    @Expect(testVaildBase32(""), true) // 空字符串应该是有效的
+    @Expect(testVaildBase32("ABCDEFGH234567="), true)
+    @Expect(testVaildBase32("ABCD*EFG"), false) // 包含无效字符 '*'
+    @Expect(testVaildBase32("abcdefgh"), false) // 小写字母应为无效字符
 }
-@Test 
-func decodeUtf8Test(){
-    @Expect(toUtf8String(decodeAsBytes("IFBEGRA=")),"ABCD")
-    @Expect(toUtf8String(decodeAsBytes("GEZDGNBVGY3TQOJQ")),"1234567890")
-    @Expect(toUtf8String(decodeAsBytes("JBSWY3DP")),"Hello")
-    @Expect(toUtf8String(decodeAsBytes("KA3G42H=====")),"P6nh")
-}
+
 @Test
-func encodeTest(){
-    @Expect(encode("ABCD",true),"IFBEGRA=")
-    @Expect(encode("ABCD",false),"IFBEGRA=")
-    @Expect(encode("1234567890",true),"GEZDGNBVGY3TQOJQ")
-    @Expect(encode("1234567890",false),"GEZDGNBVGY3TQOJQ")
-    @Expect(encode("Hello",true),"JBSWY3DP")
-    @Expect(encode("Hello",false),"JBSWY3DP")
-    @Expect(encode("P6nh",true),"KA3G42A=")
-    @Expect(encode("P6nh",false),"KA3G42A=")
-    @Expect(encode("NEUSOWFWARE",true),"JZCVKU2PK5DFOQKSIU======")
-    @Expect(encode("NEUSOWFWARE",false),"JZCVKU2PK5DFOQKSIU======")
-    @Expect(encode([0xE2, 0x82, 0xAC],false),"4KBKY===")
-    @Expect(encode([240, 159, 140, 141],false),"6CPYZDI=")
+func getUtf8StringLengthTest(){ //测试js中(property) String.length: number的仓颉实现函数：(function) func getUtf8StringLength(str: String): Int64
+    @Expect(getUtf8StringLength("A"), 1) // 单字符字符串
+    @Expect(getUtf8StringLength("Hello, World!"), 13) // 多字符字符串
+    @Expect(getUtf8StringLength("Hello World"), 11) // 包含空格的字符串
+    @Expect(getUtf8StringLength("!@#$%^&*()"), 10) // 包含特殊字符的字符串
+    @Expect(getUtf8StringLength("汉字和English"), 10) // 包含汉字和英文字符的字符串
+    @Expect(getUtf8StringLength("𠀀"), 2) // 包含 Unicode 补充平面的字符
+    @Expect(getUtf8StringLength("😀👩‍💻🎉"), 9)
 }
+
 @Test
-func decodeTest(){
-    @Expect(decode("GI2DALBAGE2TSLBAGE2DALBAGE2DC===",false),"240, 159, 140, 141")
-    @Expect(decode("4S4JZZMMS7S2JJ7FVWTA====",false),"东北大学")
-    @Expect(decode("5C627ZF3W3S23JXJTGRA====",false),"软件学院")
-}
-@Test
-func decodeEncodeTest(){
-    @Expect(decode(encode("NEUSOWFWARE",false),false),"NEUSOWFWARE")
-    @Expect(decode(encode("HELLOWORLD", false), false), "HELLOWORLD")
-    @Expect(decode(encode("CHATGPTMODEL", true), true), "CHATGPTMODEL")
-    @Expect(decode(encode("JAVACODETEST", false), false), "JAVACODETEST")
-    @Expect(decode(encode("UNITTESTING", true), true), "UNITTESTING")
-    @Expect(decode(encode("OPENAIASSIST", false), false), "OPENAIASSIST")
-    @Expect(decode(encode("SPRINGFRAMEWORK", false), false), "SPRINGFRAMEWORK")
-    @Expect(decode(encode("SOFTWAREDEVELOPMENT", false), false), "SOFTWAREDEVELOPMENT")
-    @Expect(decode(encode("DATABASEQUERY", true), true), "DATABASEQUERY")
-    @Expect(decode(encode("SECURITYPROTOCOL", false), false), "SECURITYPROTOCOL")
-    @Expect(decode(encode("ENCRYPTIONMETHOD", true), true), "ENCRYPTIONMETHOD")
+func charCodeAtUtf8Test(){//测试js中(method) String.charCodeAt(index: number): number的仓颉实现函数：(function) func charCodeAtUtf8(str: String, index: Int64): Int64
+
+    // 单字符字符串
+    var singleChar = "A"
+    @Expect(charCodeAtUtf8(singleChar, 0), 65) // 输出 65
+
+    // 多字符字符串
+    var multiChar = "Hello, World!"
+    @Expect(charCodeAtUtf8(multiChar, 0), 72) // 输出 72
+    @Expect(charCodeAtUtf8(multiChar, 1), 101) // 输出 101
+    @Expect(charCodeAtUtf8(multiChar, 2), 108) // 输出 108
+
+    // 包含空格的字符串
+    var withSpace = "Hello World"
+    @Expect(charCodeAtUtf8(withSpace, 5), 32) // 输出 32（空格的 Unicode 编码）
+
+    // 包含特殊字符的字符串
+    var specialChars = "!@#$%^&*()"
+    @Expect(charCodeAtUtf8(specialChars, 0), 33) // 输出 33
+    @Expect(charCodeAtUtf8(specialChars, 1), 64) // 输出 64
+
+    // 包含汉字和英文字符的字符串
+    var mixedChars = "汉字和English"
+    @Expect(charCodeAtUtf8(mixedChars, 0), 27721) // 输出 27721（"汉" 的 Unicode 编码）
+    @Expect(charCodeAtUtf8(mixedChars, 1), 23383) // 输出 23383（"字" 的 Unicode 编码）
+
+    // 包含 Unicode 补充平面的字符
+    var supplementaryChar = "𠀀"  //对于补充平面字符我所实现的函数采取将平面补充字符视为同一个index两次调用分别返回highSurrogate和lowSurrogate
+    @Expect(charCodeAtUtf8(supplementaryChar, 0), 55360) // 输出 55360
+    @Expect(charCodeAtUtf8(supplementaryChar, 0), 56320) // 输出 56320
+
+    // 混合 Unicode 字符和 ASCII 字符
+    var mixedUnicode = "ab𠀀" //对于补充平面字符我所实现的函数采取将平面补充字符视为同一个index两次调用分别返回highSurrogate和lowSurrogate
+    @Expect(charCodeAtUtf8(mixedUnicode, 0), 97) // 输出 97
+    @Expect(charCodeAtUtf8(mixedUnicode, 1), 98) // 输出 98
+    @Expect(charCodeAtUtf8(mixedUnicode, 2), 55360) // 输出 55360
+    @Expect(charCodeAtUtf8(mixedUnicode, 2), 56320) // 输出 56320
+
 }

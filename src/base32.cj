@@ -18,8 +18,10 @@ var blocks = [0,0,0,0,0,0,0,0]
 var higherChar = true 
 
 open class InvalidUtf8Exception <: Exception {
+
     var position:Int64 = 0
     var str = ""
+
     public init() {
         super("InvalidUtf8Exception")
     }
@@ -27,6 +29,7 @@ open class InvalidUtf8Exception <: Exception {
         this.position=position
         this.str=str
     }
+
     public open func printException() {
         println('Decoded data is not valid UTF-8. Maybe try base32.decode.asBytes()? Partial data after reading ${position} bytes:${str} <-')
         throw InvalidUtf8Exception()
@@ -34,8 +37,10 @@ open class InvalidUtf8Exception <: Exception {
 }
 
 func testVaildBase32(str:String):Bool {
+
     var result = true
     let validCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567="
+
     for (rune in str) {
         if(!validCharacters.contains(Rune(rune).toString())){
             result = false
@@ -46,8 +51,10 @@ func testVaildBase32(str:String):Bool {
 }
 
 func getUtf8StringLength(str:String) {
+
     var length = 0
     var i = 0
+
     while (i<str.size) {
         var lead = Int64(str[i])
         if(lead<0x80){
@@ -66,11 +73,14 @@ func getUtf8StringLength(str:String) {
 }
 
 func charCodeAtUtf8(str:String,index:Int64):Int64 {
+
     if (index < 0 || index >= str.size) {
         return -1
     }
+
     var charIndex = 0
     var byteIndex = 0
+
     while(byteIndex < str.size && charIndex < index) {
         var lead = Int64(str[byteIndex])
         var bytes = 1
@@ -87,6 +97,7 @@ func charCodeAtUtf8(str:String,index:Int64):Int64 {
     if(charIndex != index || byteIndex >= str.size) {
         return -1
     }
+
     var code = 0
     var lead = Int64(str[byteIndex])
     var bytes = 1
@@ -122,28 +133,10 @@ func charCodeAtUtf8(str:String,index:Int64):Int64 {
     return code
 }
 
-func fromCharCode(codePoint:Int64):String {
-    var result=""
-    if (codePoint<=0x7F) {
-        result+=Rune(codePoint).toString()
-    } else if (codePoint <=0x7FF) {
-        result+=Rune(0xC0 | ((codePoint >> 6) & 0x1F)).toString()
-        result+=Rune(0x80 | (codePoint & 0x3F)).toString()
-    } else if (codePoint <= 0xFFFF) {
-        result += Rune(0xE0 | ((codePoint >> 12) & 0x0F)).toString()
-        result += Rune(0x80 | ((codePoint >> 6) & 0x3F)).toString()
-        result += Rune(0x80 | (codePoint & 0x3F)).toString()
-    }else if (codePoint <= 0x10FFFF) {
-        result += Rune(0xF0 | ((codePoint >> 18) & 0x07)).toString()
-        result += Rune(0x80 | ((codePoint >> 12) & 0x3F)).toString()
-        result += Rune(0x80 | ((codePoint >> 6) & 0x3F)).toString()
-        result += Rune(0x80 | (codePoint & 0x3F)).toString()
-    }
-  return result
-}
-
 func unsignedRightShift(value:Int64,shift:Int64):Int64 {
+
     let tmpshift = shift % 32
+
     if (tmpshift == 0) {
         return value
     }
@@ -155,11 +148,13 @@ func unsignedRightShift(value:Int64,shift:Int64):Int64 {
 }
 
 func substr(str:String,length:Int64):String {
+
     var result:String = '...'
     var start:Int64 = 0
     var strLength:Int64 = 0
     var tmpLength = length
     strLength = str.size
+
     if (length < 0) {
         tmpLength = strLength + tmpLength
     }
@@ -178,6 +173,7 @@ func charCodeAt(str:String,index:Int64):Int64 {
 
 func throwInvalidUtf8(position:Int64,partial:String) {
     var tmpString = partial
+
     if(partial.size > 10){
         try {
             tmpString = substr(partial,-10)
@@ -192,12 +188,14 @@ func throwInvalidUtf8(position:Int64,partial:String) {
 }
 
 func toUtf8String(bytes:ArrayList<Int64>):String {
+
     var str:String = ''
     var length = bytes.size
     var i:Int64 = 0
     var followingChars = 0
     var b:Int64
     var c:Int64 = 0 
+
     while(i < length) {
         b = bytes[i]
         i = i+1
@@ -243,14 +241,17 @@ func toUtf8String(bytes:ArrayList<Int64>):String {
 }
 
 func decodeAsBytes(base32Str:String):ArrayList<Int64> {
+
     var bytes = ArrayList<Int64>(100)
     var tmpBase32Str = base32Str
+
     if(tmpBase32Str.isEmpty()) {
         return bytes
     } else if (!testVaildBase32(tmpBase32Str)) {
         throw Exception("Invalid base32 characters")
     }
     tmpBase32Str = tmpBase32Str.replace("=","")
+
     var v1:Int64
     var v2:Int64
     var v3:Int64
@@ -262,6 +263,7 @@ func decodeAsBytes(base32Str:String):ArrayList<Int64> {
     var length = tmpBase32Str.size
     var count = length >> 3 << 3
     var i = 0
+
     while (i < count) {
         v1 = BASE32_DECODE_CHAR[tmpBase32Str.toRuneArray()[i].toString()]
         i = i + 1
@@ -341,6 +343,7 @@ func decodeAsBytes(base32Str:String):ArrayList<Int64> {
 }
 
 func encodeAscii(str:String):String {
+
     var v1:Int64
     var v2:Int64
     var v3:Int64
@@ -350,6 +353,7 @@ func encodeAscii(str:String):String {
     var length = str.size
     var i = 0
     var count = Int64(length / 5) * 5
+
     while(i < count) {
         v1 = charCodeAt(str,i)
         i = i + 1
@@ -418,6 +422,7 @@ func encodeAscii(str:String):String {
 }
 
 func encodeBytes(bytes:Array<Int64>):String {
+
     var v1:Int64
     var v2:Int64
     var v3:Int64
@@ -427,6 +432,7 @@ func encodeBytes(bytes:Array<Int64>):String {
     var length = bytes.size
     var i = 0
     var count = Int64(length / 5) * 5
+
     while(i < count) {
         v1 = bytes[i]
         i = i + 1
@@ -496,6 +502,7 @@ func encodeBytes(bytes:Array<Int64>):String {
 }
 
 func encodeUtf8(str:String):String {
+
     var v1:Int64
     var v2:Int64
     var v3:Int64
@@ -611,6 +618,7 @@ func encodeUtf8(str:String):String {
 }
 
 func encode(input:Any,asciiOnly:Bool):String {
+
     var base32Str = ''
     if(input is String) {
         var inputOption = input as String
@@ -638,16 +646,19 @@ func encode(input:Any,asciiOnly:Bool):String {
 }
 
 func decode(base32Str:String,asciiOnly:Bool):String {
+    
     var str = ""
     if(!asciiOnly) {
         str = toUtf8String(decodeAsBytes(base32Str))
         return str
     }
+
     if(base32Str.isEmpty()) {
         return str
     } else if(!testVaildBase32(base32Str)) {
         throw Exception("Invalid base32 characters")
     }
+
     var v1:Int64
     var v2:Int64
     var v3:Int64
@@ -660,6 +671,7 @@ func decode(base32Str:String,asciiOnly:Bool):String {
     if(length == 0) {
         length = base32Str.size
     }
+    
     var count = length >> 3 << 3
     var i = 0
     while(i < count){
