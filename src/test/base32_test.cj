@@ -1,8 +1,10 @@
 package hibase32cj.test
+
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.collection.*
 import log.*
+
 //github的所有单元测试
 var strs = [
     '',
@@ -75,8 +77,7 @@ func UTF8Test(){
     @Expect(encode("中文1",false),"4S4K3ZUWQ4YQ====")
     @Expect(encode("中文12",false),"4S4K3ZUWQ4YTE===")
     @Expect(encode("aécio",false),"MHB2SY3JN4======")
-    // 在 JavaScript 中，执行 console.log(str.length) 会输出 2，而不是 1。这是因为 JavaScript 使用 UTF-16 编码，其中像 “𠜎” 这样的字符被表示为一对代理对（surrogate pairs），每对占用两个代码单元。因此，str.length 返回的是代码单元的数量，而不是字符的数量。
-    @Expect(encode("𠜎",false),"6CQJZDQ=")
+    @Expect(encode("𠜎",false),"6CQJZDQ=") // 在 JavaScript 中，执行 console.log(str.length) 会输出 2，而不是 1。这是因为 JavaScript 使用 UTF-16 编码，其中像 “𠜎” 这样的字符被表示为一对代理对（surrogate pairs），每对占用两个代码单元。因此，str.length 返回的是代码单元的数量，而不是字符的数量。
     @Expect(encode("Base64是一種基於64個可列印字元來表示二進制資料的表示方法",false),"IJQXGZJWGTTJRL7EXCAOPKFO4WP3VZUWXQ3DJZMARPSY7L7FRCL6LDNQ4WWZPZMFQPSL5BXIUGUOPJF24S5IZ2MAWLSYRNXIWOD6NFUZ46NIJ2FBVDT2JOXGS246NM4V")
 }
 @Test
@@ -113,12 +114,10 @@ func UTF8(){
     @Expect(decode("MHB2SY3JN4======",false),"aécio")
     @Expect(decode("IJQXGZJWGTTJRL7EXCAOPKFO4WP3VZUWXQ3DJZMARPSY7L7FRCL6LDNQ4WWZPZMFQPSL5BXIUGUOPJF24S5IZ2MAWLSYRNXIWOD6NFUZ46NIJ2FBVDT2JOXGS246NM4V",false),"Base64是一種基於64個可列印字元來表示二進制資料的表示方法")
     try{
-    // @Expect(decode("6CQJZDQ=",false),"𠜎")
-        let data=Rune(55361)
+        let data=Rune(55361) // @Expect(decode("6CQJZDQ=",false),"𠜎")
     }catch(_){
-        println("Warning:Cangjie cannot create rune with 55361")
+        println("Warning:Cangjie cannot create rune with 55361")// fromCharCode函数实现问题Rune（num）OverflowException: in Rune(num), num is not a valid Unicode scalar value!
     }
-    // fromCharCode函数实现问题Rune（num）OverflowException: in Rune(num), num is not a valid Unicode scalar value!
   }
 @Test
 func Utf8ExceptionTest(){
@@ -150,16 +149,16 @@ func unsignedRightShiftTest(){
     @Expect(unsignedRightShift(-2,31),1)
     @Expect(unsignedRightShift(-2,32),-2)
     @Expect(unsignedRightShift(1, 1), 0)
-    @Expect(unsignedRightShift(-2, 32), -2) // -2 >>> 32 == -2
-    @Expect(unsignedRightShift(1024, 5), 32) // 1024 >>> 5 == 32
-    @Expect(unsignedRightShift(2147483647, 1), 1073741823) // 2147483647 >>> 1 == 1073741823
-    @Expect(unsignedRightShift(-2147483648, 31), 1) // -2147483648 >>> 31 == 1
-    @Expect(unsignedRightShift(0, 31), 0) // 0 >>> 31 == 0
-    @Expect(unsignedRightShift(-1, 31), 1) // -1 >>> 31 == 1
-    @Expect(unsignedRightShift(123456789, 3), 15432098) // 123456789 >>> 3 == 15432098
-    @Expect(unsignedRightShift(987654321, 10), 964506) // 987654321 >>> 10 == 964506
-    @Expect(unsignedRightShift(-1, 1), 2147483647) // -1 >>> 1 == 2147483647
-    @Expect(unsignedRightShift(-2, 1), 2147483647) // -2 >>> 1 == 2147483647
+    @Expect(unsignedRightShift(-2, 32), -2)
+    @Expect(unsignedRightShift(1024, 5), 32) 
+    @Expect(unsignedRightShift(2147483647, 1), 1073741823)
+    @Expect(unsignedRightShift(-2147483648, 31), 1)
+    @Expect(unsignedRightShift(0, 31), 0) 
+    @Expect(unsignedRightShift(-1, 31), 1)
+    @Expect(unsignedRightShift(123456789, 3), 15432098)
+    @Expect(unsignedRightShift(987654321, 10), 964506)
+    @Expect(unsignedRightShift(-1, 1), 2147483647)
+    @Expect(unsignedRightShift(-2, 1), 2147483647)
 }
 @Test
 func decodeAsByteTest(){
