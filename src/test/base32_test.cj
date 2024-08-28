@@ -62,7 +62,7 @@ var strs = [
     '1 ======'
   ];
 @Test
-func AsciiTest(){
+func testAscii(){
     @Expect(encode("",true),"")
     @Expect(encode("H",true),"JA======")
     @Expect(encode("He",true),"JBSQ====")
@@ -73,7 +73,7 @@ func AsciiTest(){
     @Expect(encode("Base64 is a group of similar binary-to-text encoding schemes that represent binary data in an ASCII string format by translating it into a radix-64 representation.",true),"IJQXGZJWGQQGS4ZAMEQGO4TPOVYCA33GEBZWS3LJNRQXEIDCNFXGC4TZFV2G6LLUMV4HIIDFNZRW6ZDJNZTSA43DNBSW2ZLTEB2GQYLUEBZGK4DSMVZWK3TUEBRGS3TBOJ4SAZDBORQSA2LOEBQW4ICBKNBUSSJAON2HE2LOM4QGM33SNVQXIIDCPEQHI4TBNZZWYYLUNFXGOIDJOQQGS3TUN4QGCIDSMFSGS6BNGY2CA4TFOBZGK43FNZ2GC5DJN5XC4===")
 }
 @Test
-func UTF8Test(){
+func testUtf8(){
     @Expect(encode("",false),"")
     @Expect(encode("中文",false),"4S4K3ZUWQ4======")
     @Expect(encode("中文1",false),"4S4K3ZUWQ4YQ====")
@@ -83,7 +83,7 @@ func UTF8Test(){
     @Expect(encode("Base64是一種基於64個可列印字元來表示二進制資料的表示方法",false),"IJQXGZJWGTTJRL7EXCAOPKFO4WP3VZUWXQ3DJZMARPSY7L7FRCL6LDNQ4WWZPZMFQPSL5BXIUGUOPJF24S5IZ2MAWLSYRNXIWOD6NFUZ46NIJ2FBVDT2JOXGS246NM4V")
 }
 @Test
-func ArrayTest(){
+func testArray(){
     @Expect(encode([72],false), 'JA======')
     @Expect(encode([72, 101],false), 'JBSQ====')
     @Expect(encode([72, 101, 108],false), 'JBSWY===')
@@ -91,24 +91,24 @@ func ArrayTest(){
     @Expect(encode([72, 101, 108, 108, 111],false), 'JBSWY3DP')
 }
 @Test
-func Uint8ArryayTest(){
+func testUint8Arryay(){
     var arr=Array<UInt8>([72, 101, 108, 108, 111])
     @Expect(encode(arr,false),'JBSWY3DP')
 }
 @Test
-func ArrayBuffer(){
+func testArrayBuffer(){
     var buffer:Array<Byte>=[0]
     @Expect(encode(buffer,false),'AA======')
 }
 @Test
-func decode(){
+func testDecode(){
     for(i in 0..strs.size){
         @Expect(decode(base32Strs[i],false),strs[i])
         @Expect(decode(base32Strs[i],true),strs[i])
     }
 }
 @Test
-func UTF8(){
+func testUtf8Decode(){
     @Expect(decode("",false),"")
     @Expect(decode("4S4K3ZUWQ4======",false),"中文")
     @Expect(decode("4S4K3ZUWQ4YQ====",false),"中文1")
@@ -122,7 +122,7 @@ func UTF8(){
     }
   }
 @Test
-func Utf8ExceptionTest(){
+func testUtf8Exception(){
     @AssertThrows[Exception](decode("7A======",false))
     @AssertThrows[Exception](decode("354Q====",false))
     @AssertThrows[Exception](decode("5WQIA===",false))
@@ -130,13 +130,13 @@ func Utf8ExceptionTest(){
     @AssertThrows[Exception](decode("4S4K3ZUWQ7SLRLPGS2D6JOFN42LIPZFYVXTJNB7EXCW6NFUH4S4K3ZUWQ72JBAEA",false))
 }
 @Test
-func InvaildStringTest(){
+func testInvaildString(){
     @AssertThrows[Exception](decode("1 ======",false))
     @AssertThrows[Exception](decodeAsBytes("1 ======"))
 }
 //自己进行的额外测试(js中的库函数，而cangjie没有，自己实现的函数)
 @Test
-func unsignedRightShiftTest(){ //测试js中>>>的仓颉实现函数：(function) func unsignedRightShift(value: Int64, shift: Int64): Int64
+func testUnsignedRightShift(){ //测试js中>>>的仓颉实现函数：(function) func unsignedRightShift(value: Int64, shift: Int64): Int64
     @Expect(unsignedRightShift(2, 1), 1) // 正常情况
     @Expect(unsignedRightShift(-2, 1), 2147483647) // 负数情况
     @Expect(unsignedRightShift(0, 1), 0) // 0情况
@@ -166,7 +166,7 @@ func unsignedRightShiftTest(){ //测试js中>>>的仓颉实现函数：(function
 }
 
 @Test
-func vaildBase32Test(){ //测试js中>!/^[A-Z2-7=]+$/.test(base32Str)的仓颉实现函数：(function) func testVaildBase32(str: String): Bool
+func testVaildBase32(){ //测试js中>!/^[A-Z2-7=]+$/.test(base32Str)的仓颉实现函数：(function) func testVaildBase32(str: String): Bool
     @Expect(testVaildBase32("ABC"), true)
     @Expect(testVaildBase32("123"), false)
     @Expect(testVaildBase32("A2B3C4D5"), true)
@@ -180,7 +180,7 @@ func vaildBase32Test(){ //测试js中>!/^[A-Z2-7=]+$/.test(base32Str)的仓颉�
 }
 
 @Test
-func getUtf8StringLengthTest(){ //测试js中(property) String.length: number的仓颉实现函数：(function) func getUtf8StringLength(str: String): Int64
+func testGetUtf8StringLength(){ //测试js中(property) String.length: number的仓颉实现函数：(function) func getUtf8StringLength(str: String): Int64
     @Expect(getUtf8StringLength("A"), 1) // 单字符字符串
     @Expect(getUtf8StringLength("Hello, World!"), 13) // 多字符字符串
     @Expect(getUtf8StringLength("Hello World"), 11) // 包含空格的字符串
@@ -191,7 +191,7 @@ func getUtf8StringLengthTest(){ //测试js中(property) String.length: number的
 }
 
 @Test
-func charCodeAtUtf8Test(){//测试js中(method) String.charCodeAt(index: number): number的仓颉实现函数：(function) func charCodeAtUtf8(str: String, index: Int64): Int64
+func testCharCodeAtUtf8(){//测试js中(method) String.charCodeAt(index: number): number的仓颉实现函数：(function) func charCodeAtUtf8(str: String, index: Int64): Int64
 
     // 单字符字符串
     var singleChar = "A"
