@@ -1,7 +1,6 @@
-<h1>hibase32cj</h1>
+<div align="center">
+<h1>hibase32</h1>
 </div>
-
-
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v1.0.0-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjc-v0.54.3-brightgreen" style="display: inline-block;" />
@@ -31,7 +30,7 @@
    str += Rune((c & 0x3FF) + 0xDC00).toString()
    ```
 
-   ![屏幕截图 2024-08-28 151116](X:\github_factory\hi-Base32-cj\doc\屏幕截图 2024-08-28 151116.png)
+![error.png](https://raw.gitcode.com/Moem/hibase32cj/attachment/uploads/426811aa-7ba8-4195-a37f-19597b91756c/error.png 'error.png')
 
 2. 计划对本项目中所使用的使用仓颉自行实现的Js的库函数，例如>>>的仓颉实现和仓颉实现的获取字符串长度等（单元测试已进行测试通过），等到仓颉有相关库函数后替换为仓颉官方库函数。
 
@@ -132,7 +131,7 @@ decode("IJQXGZJWGTTJRL7EXCAOPKFO4WP3VZUWXQ3DJZMARPSY7L7FRCL6LDNQ4WWZPZMFQPSL5BXI
 
 ### 4.1仓颉Rune（）无法创建超过Rune大小的字符问题
 
-###  ![Rune](X:\github_factory\hi-Base32-cj\doc\Rune.png)
+###  ![Rune.png](https://raw.gitcode.com/Moem/hibase32cj/attachment/uploads/de1cfc54-ced6-4d8e-a939-034ec4ad7b37/Rune.png 'Rune.png')
 
 `@Expect(decode("6CQJZDQ=",false),"𠜎")`
 
@@ -144,7 +143,7 @@ str += Rune((c >> 10) + 0xD800).toString() //Cangjie cannot create rune with 553
 str += Rune((c & 0x3FF) + 0xDC00).toString()
 ```
 
-![屏幕截图 2024-08-28 151116](X:\github_factory\hi-Base32-cj\doc\屏幕截图 2024-08-28 151116.png)
+![error.png](https://raw.gitcode.com/Moem/hibase32cj/attachment/uploads/b53f2b3d-6e37-42bc-9724-f4fecc9e075c/error.png 'error.png')
 
 ### 4.2仓颉缺少常用的运算符和库函数
 
