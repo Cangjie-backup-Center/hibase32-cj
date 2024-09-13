@@ -92,7 +92,7 @@ func testArray(){
 }
 @Test
 func testUint8Arryay(){
-    var arr=Array<UInt8>([72, 101, 108, 108, 111])
+    var arr=ArrayList<UInt8>([72, 101, 108, 108, 111]).toArray()
     @Expect(encode(arr,false),'JBSWY3DP')
 }
 @Test

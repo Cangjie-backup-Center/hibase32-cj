@@ -167,7 +167,7 @@ public func substr(str:String,length:Int64):String {
 
 public func charCodeAt(str:String,index:Int64):Int64 {
     var result:Int64 = 0
-    result = str.tryGet(index).hashCode()
+    result = str.get(index).hashCode()
     return result
 }
 
@@ -636,7 +636,8 @@ public func encode(input:Any,asciiOnly:Bool):String {
         var inputOption = input as Array<UInt8>
         var inputArrayList:Array<UInt8> = inputOption.getOrThrow()
         var length = inputArrayList.size
-        var arry = Array<Int64>(length,item:0)
+        // var arry = Array<Int64>(length,item:0)
+        var arry = Array<Int64>(length, repeat: 0)
         for(i in 0..length) {
             arry[Int64(i)] = Int64(inputArrayList[Int64(i)])
         }
