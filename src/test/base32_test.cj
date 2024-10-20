@@ -63,23 +63,20 @@ var strs = [
   ];
 @Test
 func testAscii(){
-    @Expect(encode("",true),"")
-    @Expect(encode("H",true),"JA======")
-    @Expect(encode("He",true),"JBSQ====")
-    @Expect(encode("Hel",true),"JBSWY===")
-    @Expect(encode("Hell",true),"JBSWY3A=")
-    @Expect(encode("Hello",true),"JBSWY3DP")
-    @Expect(encode("Man is distinguished, not only by his reason, but by this singular passion from other animals, which is a lust of the mind, that by a perseverance of delight in the continued and indefatigable generation of knowledge, exceeds the short vehemence of any carnal pleasure.",true),"JVQW4IDJOMQGI2LTORUW4Z3VNFZWQZLEFQQG433UEBXW43DZEBRHSIDINFZSA4TFMFZW63RMEBRHK5BAMJ4SA5DINFZSA43JNZTXK3DBOIQHAYLTONUW63RAMZZG63JAN52GQZLSEBQW42LNMFWHGLBAO5UGSY3IEBUXGIDBEBWHK43UEBXWMIDUNBSSA3LJNZSCYIDUNBQXIIDCPEQGCIDQMVZHGZLWMVZGC3TDMUQG6ZRAMRSWY2LHNB2CA2LOEB2GQZJAMNXW45DJNZ2WKZBAMFXGIIDJNZSGKZTBORUWOYLCNRSSAZ3FNZSXEYLUNFXW4IDPMYQGW3TPO5WGKZDHMUWCAZLYMNSWKZDTEB2GQZJAONUG64TUEB3GK2DFNVSW4Y3FEBXWMIDBNZ4SAY3BOJXGC3BAOBWGKYLTOVZGKLQ=")
-    @Expect(encode("Base64 is a group of similar binary-to-text encoding schemes that represent binary data in an ASCII string format by translating it into a radix-64 representation.",true),"IJQXGZJWGQQGS4ZAMEQGO4TPOVYCA33GEBZWS3LJNRQXEIDCNFXGC4TZFV2G6LLUMV4HIIDFNZRW6ZDJNZTSA43DNBSW2ZLTEB2GQYLUEBZGK4DSMVZWK3TUEBRGS3TBOJ4SAZDBORQSA2LOEBQW4ICBKNBUSSJAON2HE2LOM4QGM33SNVQXIIDCPEQHI4TBNZZWYYLUNFXGOIDJOQQGS3TUN4QGCIDSMFSGS6BNGY2CA4TFOBZGK43FNZ2GC5DJN5XC4===")
+    for(i in 0..strs.size){
+        @Expect(encode(strs[i],true),base32Strs[i])
+    }
 }
 @Test
 func testUtf8(){
+   
     @Expect(encode("",false),"")
     @Expect(encode("中文",false),"4S4K3ZUWQ4======")
     @Expect(encode("中文1",false),"4S4K3ZUWQ4YQ====")
     @Expect(encode("中文12",false),"4S4K3ZUWQ4YTE===")
     @Expect(encode("aécio",false),"MHB2SY3JN4======")
-    @Expect(encode("𠜎",false),"6CQJZDQ=") // 在 JavaScript 中，执行 console.log(str.length) 会输出 2，而不是 1。这是因为 JavaScript 使用 UTF-16 编码，其中像 “𠜎” 这样的字符被表示为一对代理对（surrogate pairs），每对占用两个代码单元。因此，str.length 返回的是代码单元的数量，而不是字符的数量。
+    @AssertThrows[Exception](encode("𠜎",false))
+    // @Expect(encode("𠜎",false),"6CQJZDQ=") // 在 JavaScript 中，执行 console.log(str.length) 会输出 2，而不是 1。这是因为 JavaScript 使用 UTF-16 编码，其中像 “𠜎” 这样的字符被表示为一对代理对（surrogate pairs），每对占用两个代码单元。因此，str.length 返回的是代码单元的数量，而不是字符的数量。
     @Expect(encode("Base64是一種基於64個可列印字元來表示二進制資料的表示方法",false),"IJQXGZJWGTTJRL7EXCAOPKFO4WP3VZUWXQ3DJZMARPSY7L7FRCL6LDNQ4WWZPZMFQPSL5BXIUGUOPJF24S5IZ2MAWLSYRNXIWOD6NFUZ46NIJ2FBVDT2JOXGS246NM4V")
 }
 @Test
@@ -115,24 +112,26 @@ func testUtf8Decode(){
     @Expect(decode("4S4K3ZUWQ4YTE===",false),"中文12")
     @Expect(decode("MHB2SY3JN4======",false),"aécio")
     @Expect(decode("IJQXGZJWGTTJRL7EXCAOPKFO4WP3VZUWXQ3DJZMARPSY7L7FRCL6LDNQ4WWZPZMFQPSL5BXIUGUOPJF24S5IZ2MAWLSYRNXIWOD6NFUZ46NIJ2FBVDT2JOXGS246NM4V",false),"Base64是一種基於64個可列印字元來表示二進制資料的表示方法")
-    try{
-        let data=Rune(55361) // @Expect(decode("6CQJZDQ=",false),"𠜎")
-    }catch(_){
-        println("Warning:Cangjie cannot create rune with 55361")// fromCharCode函数实现问题Rune（num）OverflowException: in Rune(num), num is not a valid Unicode scalar value!
-    }
+    @AssertThrows[Exception](decode("6CQJZDQ=",false))
+    // // @Expect(decode("6CQJZDQ=",false),"𠜎")
+    // try{
+    //     let data=Rune(55361) // @Expect(decode("6CQJZDQ=",false),"𠜎")
+    // }catch(_){
+    //     println("Warning:Cangjie cannot create rune with 55361")// fromCharCode函数实现问题Rune（num）OverflowException: in Rune(num), num is not a valid Unicode scalar value!
+    // }
   }
 @Test
 func testUtf8Exception(){
-    @AssertThrows[Exception](decode("7A======",false))
-    @AssertThrows[Exception](decode("354Q====",false))
-    @AssertThrows[Exception](decode("5WQIA===",false))
-    @AssertThrows[Exception](decode("6SIIBAA=",false))
-    @AssertThrows[Exception](decode("4S4K3ZUWQ7SLRLPGS2D6JOFN42LIPZFYVXTJNB7EXCW6NFUH4S4K3ZUWQ72JBAEA",false))
+    for(i in 0..base32NonUtf8Strs.size){
+        @AssertThrows[Exception](decode(base32NonUtf8Strs[i],false))
+    }
 }
 @Test
 func testInvaildString(){
-    @AssertThrows[Exception](decode("1 ======",false))
-    @AssertThrows[Exception](decodeAsBytes("1 ======"))
+    for(i in 0..base32Invalid8Strs.size){
+        @AssertThrows[Exception](decode(base32Invalid8Strs[i],false))
+        @AssertThrows[Exception](decodeAsBytes(base32Invalid8Strs[i]))
+    }
 }
 //自己进行的额外测试(js中的库函数，而cangjie没有，自己实现的函数)
 @Test
@@ -218,15 +217,21 @@ func testCharCodeAtUtf8(){//测试js中(method) String.charCodeAt(index: number)
     @Expect(charCodeAtUtf8(mixedChars, 1), 23383) // 输出 23383（"字" 的 Unicode 编码）
 
     // 包含 Unicode 补充平面的字符
-    var supplementaryChar = "𠀀"  //对于补充平面字符我所实现的函数采取将平面补充字符视为同一个index两次调用分别返回highSurrogate和lowSurrogate
-    @Expect(charCodeAtUtf8(supplementaryChar, 0), 55360) // 输出 55360
-    @Expect(charCodeAtUtf8(supplementaryChar, 0), 56320) // 输出 56320
+    var supplementaryChar = "𠀀"  
+    //对于超平面字符，由于Rune()的问题，先不做处理，如果有超平面字符则抛出异常
+    @AssertThrows[Exception](charCodeAtUtf8(supplementaryChar, 0))
+    @AssertThrows[Exception](charCodeAtUtf8(supplementaryChar, 0))
+    // @Expect(charCodeAtUtf8(supplementaryChar, 0), 55360) // 输出 55360
+    // @Expect(charCodeAtUtf8(supplementaryChar, 0), 56320) // 输出 56320
 
     // 混合 Unicode 字符和 ASCII 字符
-    var mixedUnicode = "ab𠀀" //对于补充平面字符我所实现的函数采取将平面补充字符视为同一个index两次调用分别返回highSurrogate和lowSurrogate
+    var mixedUnicode = "ab𠀀" 
     @Expect(charCodeAtUtf8(mixedUnicode, 0), 97) // 输出 97
     @Expect(charCodeAtUtf8(mixedUnicode, 1), 98) // 输出 98
-    @Expect(charCodeAtUtf8(mixedUnicode, 2), 55360) // 输出 55360
-    @Expect(charCodeAtUtf8(mixedUnicode, 2), 56320) // 输出 56320
+    //对于超平面字符，由于Rune()的问题，先不做处理，如果有超平面字符则抛出异常
+    @AssertThrows[Exception](charCodeAtUtf8(mixedUnicode, 2))
+    @AssertThrows[Exception](charCodeAtUtf8(mixedUnicode, 2))
+    // @Expect(charCodeAtUtf8(mixedUnicode, 2), 55360) // 输出 55360
+    // @Expect(charCodeAtUtf8(mixedUnicode, 2), 56320) // 输出 56320
 
 }

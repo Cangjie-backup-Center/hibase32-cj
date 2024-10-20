@@ -15,7 +15,6 @@ var BASE32_DECODE_CHAR = HashMap<String,Int64> (
 )
 
 var blocks = [0,0,0,0,0,0,0,0]
-var higherChar = true 
 
 public open class InvalidUtf8Exception <: Exception {
 
@@ -33,6 +32,21 @@ public open class InvalidUtf8Exception <: Exception {
     public open func printException() {
         println('Decoded data is not valid UTF-8. Maybe try base32.decode.asBytes()? Partial data after reading ${position} bytes:${str} <-')
         throw InvalidUtf8Exception()
+    }
+}
+//若包含超平面字符则抛出异常
+public open class InvalidCharException <: Exception {
+
+    var position:Int64 = 0
+    var str = ""
+
+    public init() {
+        super("InvalidCharException")
+    }
+    public open func printException() {
+        //打印错误信息包含超平面字符
+        println('Data error contains hyperplane characters')
+        throw InvalidCharException()
     }
 }
 
@@ -72,6 +86,7 @@ public func getUtf8StringLength(str:String) {
     return length
 }
 
+
 public func charCodeAtUtf8(str:String,index:Int64):Int64 {
 
     if (index < 0 || index >= str.size) {
@@ -97,7 +112,7 @@ public func charCodeAtUtf8(str:String,index:Int64):Int64 {
     if(charIndex != index || byteIndex >= str.size) {
         return -1
     }
-
+    
     var code = 0
     var lead = Int64(str[byteIndex])
     var bytes = 1
@@ -119,16 +134,25 @@ public func charCodeAtUtf8(str:String,index:Int64):Int64 {
         code += Int64(str[byteIndex + i]) & 0x3F;
     }
     if(code >= 0x10000) {
-        let highSurrogate = ((code - 0x10000) >> 10) + 0xD800
-        let lowSurrogate = ((code - 0x10000) & 0x3FF) + 0xDC00
-        ////超平面字符长度为2，分别返回highSurrogate和lowSurrogate
-        if (higherChar) {
-            higherChar=false
-            return highSurrogate
-        }else{
-            higherChar=true
-            return lowSurrogate
+        //对于超平面字符，由于Rune()的问题，先不做处理，如果有超平面字符则抛出异常
+        var exception = InvalidCharException()
+        try {
+            throw exception
+        } catch(_) {
+            exception.printException()
         }
+
+        //     let highSurrogate = ((code - 0x10000) >> 10) + 0xD800
+        //     let lowSurrogate = ((code - 0x10000) & 0x3FF) + 0xDC00
+        //     ////超平面字符长度为2，分别返回highSurrogate和lowSurrogate
+            
+        //     if (higherChar) {
+        //         higherChar=false
+        //         return highSurrogate
+        //     }else{
+        //         higherChar=true
+        //         return lowSurrogate
+        //     }
     }
     return code
 }
@@ -543,20 +567,27 @@ public func encodeUtf8(str:String):String {
                 blocks[i] = 0x80 | (code & 0x3f)
                 i = i + 1
             }else {
-                index = index + 1
-                if(higherChar) { //对于补充平面字符是否为高位点，若higherChar为false，则仍对对补充平面符获取code，但返回的为低位的 
-                    code = 0x10000 + (((code & 0x3ff) << 10) | (charCodeAtUtf8(str,index)& 0x3ff))
-                } else {
-                    code = 0x10000 + (((code & 0x3ff) << 10) | (charCodeAtUtf8(str,index-1)& 0x3ff))
+                //对于超平面字符，由于Rune()的问题，先不做处理，如果有超平面字符则抛出异常
+                var exception = InvalidCharException()
+                try {
+                    throw exception
+                } catch(_) {
+                    exception.printException()
                 }
-                blocks[i] = 0xf0 | (code >> 18)
-                i = i + 1
-                blocks[i] = 0x80 | ((code >> 12) & 0x3f)
-                i = i + 1
-                blocks[i] = 0x80 | ((code >> 6) & 0x3f)
-                i = i + 1
-                blocks[i] = 0x80 | (code & 0x3f)
-                i = i + 1
+                // index = index + 1
+                // if(higherChar) { //对于补充平面字符是否为高位点，若higherChar为false，则仍对对补充平面符获取code，但返回的为低位的 
+                //     code = 0x10000 + (((code & 0x3ff) << 10) | (charCodeAtUtf8(str,index)& 0x3ff))
+                // } else {
+                //     code = 0x10000 + (((code & 0x3ff) << 10) | (charCodeAtUtf8(str,index-1)& 0x3ff))
+                // }
+                // blocks[i] = 0xf0 | (code >> 18)
+                // i = i + 1
+                // blocks[i] = 0x80 | ((code >> 12) & 0x3f)
+                // i = i + 1
+                // blocks[i] = 0x80 | ((code >> 6) & 0x3f)
+                // i = i + 1
+                // blocks[i] = 0x80 | (code & 0x3f)
+                // i = i + 1
             }
              index = index + 1
         }
@@ -636,7 +667,6 @@ public func encode(input:Any,asciiOnly:Bool):String {
         var inputOption = input as Array<UInt8>
         var inputArrayList:Array<UInt8> = inputOption.getOrThrow()
         var length = inputArrayList.size
-        // var arry = Array<Int64>(length,item:0)
         var arry = Array<Int64>(length, repeat: 0)
         for(i in 0..length) {
             arry[Int64(i)] = Int64(inputArrayList[Int64(i)])
