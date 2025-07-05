@@ -62,11 +62,11 @@ public func decodeAsBytes(base32Str: String): Array<UInt8> {
         i = i + 1
         v8 = BASE32_DECODE_CHAR[base32Runes[i].toString()]
         i = i + 1
-        bytes.append(UInt8((v1 << 3 | unsignedRightShift(v2, 2)) & 255))
-        bytes.append(UInt8((v2 << 6 | v3 << 1 | unsignedRightShift(v4, 4)) & 255))
-        bytes.append(UInt8((v4 << 4 | unsignedRightShift(v5, 1)) & 255))
-        bytes.append(UInt8((v5 << 7 | v6 << 2 | unsignedRightShift(v7, 3)) & 255))
-        bytes.append(UInt8((v7 << 5 | v8) & 255))
+        bytes.add(UInt8((v1 << 3 | unsignedRightShift(v2, 2)) & 255))
+        bytes.add(UInt8((v2 << 6 | v3 << 1 | unsignedRightShift(v4, 4)) & 255))
+        bytes.add(UInt8((v4 << 4 | unsignedRightShift(v5, 1)) & 255))
+        bytes.add(UInt8((v5 << 7 | v6 << 2 | unsignedRightShift(v7, 3)) & 255))
+        bytes.add(UInt8((v7 << 5 | v8) & 255))
     }
 
     var remain = length - count
@@ -75,7 +75,7 @@ public func decodeAsBytes(base32Str: String): Array<UInt8> {
         i = i + 1
         v2 = BASE32_DECODE_CHAR[base32Runes[i].toString()]
         i = i + 1
-        bytes.append(UInt8((v1 << 3 | unsignedRightShift(v2, 2)) & 255))
+        bytes.add(UInt8((v1 << 3 | unsignedRightShift(v2, 2)) & 255))
     } else if (remain == 4) {
         v1 = BASE32_DECODE_CHAR[base32Runes[i].toString()]
         i = i + 1
@@ -85,8 +85,8 @@ public func decodeAsBytes(base32Str: String): Array<UInt8> {
         i = i + 1
         v4 = BASE32_DECODE_CHAR[base32Runes[i].toString()]
         i = i + 1
-        bytes.append(UInt8((v1 << 3 | unsignedRightShift(v2, 2)) & 255))
-        bytes.append(UInt8((v2 << 6 | v3 << 1 | unsignedRightShift(v4, 4)) & 255))
+        bytes.add(UInt8((v1 << 3 | unsignedRightShift(v2, 2)) & 255))
+        bytes.add(UInt8((v2 << 6 | v3 << 1 | unsignedRightShift(v4, 4)) & 255))
     } else if (remain == 5) {
         v1 = BASE32_DECODE_CHAR[base32Runes[i].toString()]
         i = i + 1
@@ -98,9 +98,9 @@ public func decodeAsBytes(base32Str: String): Array<UInt8> {
         i = i + 1
         v5 = BASE32_DECODE_CHAR[base32Runes[i].toString()]
         i = i + 1
-        bytes.append(UInt8((v1 << 3 | unsignedRightShift(v2, 2)) & 255))
-        bytes.append(UInt8((v2 << 6 | v3 << 1 | unsignedRightShift(v4, 4)) & 255))
-        bytes.append(UInt8((v4 << 4 | unsignedRightShift(v5, 1)) & 255))
+        bytes.add(UInt8((v1 << 3 | unsignedRightShift(v2, 2)) & 255))
+        bytes.add(UInt8((v2 << 6 | v3 << 1 | unsignedRightShift(v4, 4)) & 255))
+        bytes.add(UInt8((v4 << 4 | unsignedRightShift(v5, 1)) & 255))
     } else if (remain == 7) {
         v1 = BASE32_DECODE_CHAR[base32Runes[i].toString()]
         i = i + 1
@@ -116,10 +116,10 @@ public func decodeAsBytes(base32Str: String): Array<UInt8> {
         i = i + 1
         v7 = BASE32_DECODE_CHAR[base32Runes[i].toString()]
         i = i + 1
-        bytes.append(UInt8((v1 << 3 | unsignedRightShift(v2, 2)) & 255))
-        bytes.append(UInt8((v2 << 6 | v3 << 1 | unsignedRightShift(v4, 4)) & 255))
-        bytes.append(UInt8((v4 << 4 | unsignedRightShift(v5, 1)) & 255))
-        bytes.append(UInt8((v5 << 7 | v6 << 2 | unsignedRightShift(v7, 3)) & 255))
+        bytes.add(UInt8((v1 << 3 | unsignedRightShift(v2, 2)) & 255))
+        bytes.add(UInt8((v2 << 6 | v3 << 1 | unsignedRightShift(v4, 4)) & 255))
+        bytes.add(UInt8((v4 << 4 | unsignedRightShift(v5, 1)) & 255))
+        bytes.add(UInt8((v5 << 7 | v6 << 2 | unsignedRightShift(v7, 3)) & 255))
     }
     return bytes.toArray()
 }

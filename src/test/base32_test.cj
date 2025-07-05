@@ -3,7 +3,7 @@ package hibase32cj.test
 import std.unittest.*
 import std.unittest.testmacro.*
 import std.collection.*
-import log.*
+import stdx.log.*
 import hibase32cj.*
 
 var strs = [
